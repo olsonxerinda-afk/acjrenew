@@ -1,0 +1,704 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SONARE — Gestão de Convidados</title>
+
+<style>
+:root{
+--bg:#0b0c10;--panel:#171922;--panel2:#1e212c;
+--line:#303442;--gold:#e6bd73;--gold2:#f2d49b;
+--muted:#9297a5;--green:#52d6a1;--red:#ef7777;
+--text:#f4f1e9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;padding:18px 14px 60px}
+.app{max-width:1100px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:Georgia;font-size:18px}
+.brand h1{font:italic 24px Georgia;margin:0}
+.brand small{display:block;color:var(--muted);letter-spacing:2px;font-size:10px;margin-top:5px}
+.live{color:var(--green);background:#123329;padding:9px 13px;border-radius:30px;font-size:12px}
+.summary{background:linear-gradient(135deg,#191c25,#14161d);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:18px;display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center}
+.ring{width:142px;height:142px;border-radius:50%;border:10px solid #2a2e3a;border-top-color:var(--gold);border-right-color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto}
+.ring strong{font:42px Georgia}
+.ring span{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.summary-main{text-align:center}
+.summary-main h2{font:30px Georgia;margin:0 0 20px}
+.summary-main h2 span{font-size:18px;color:var(--muted);font-family:inherit}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px 8px}
+.stat b{display:block;font-size:25px;color:var(--gold2)}
+.stat span{font-size:12px;color:var(--muted)}
+.search{width:100%;padding:17px 20px;border:1px solid #6d5b3c;border-radius:16px;background:var(--panel);color:white;font-size:16px;outline:none;margin:4px 0 14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#12141b;border:1px solid var(--line);padding:6px;border-radius:18px;margin-bottom:16px}
+.tab{border:0;background:transparent;color:var(--muted);padding:13px 6px;border-radius:13px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--panel2);color:var(--gold2)}
+.tab span{display:block;font-size:11px;margin-top:4px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.filter{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 17px;border-radius:30px;cursor:pointer}
+.filter.active{background:var(--gold);color:#21190d;border-color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.table-card,.guest-card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:17px}
+.table-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.table-head strong{font:22px Georgia}
+.table-card.priority{border:2px solid var(--gold);box-shadow:0 0 0 2px #e6bd7322}
+.priority-label{display:inline-block;margin:8px 0 0;padding:5px 9px;border-radius:8px;background:#4a3518;color:#ffd98f;font-size:10px;font-weight:900;letter-spacing:1px}
+.pill{font-size:10px;font-weight:800;letter-spacing:.7px;padding:7px 10px;border-radius:30px;background:#3b3020;color:var(--gold)}
+.pill.done{background:#123b30;color:var(--green)}
+.occupancy{font:36px Georgia;margin:15px 0 8px}
+.occupancy small{font:15px Arial;color:var(--muted)}
+.bar{height:8px;background:#2b303b;border-radius:20px;overflow:hidden}
+.bar i{height:100%;display:block;background:var(--gold);border-radius:20px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.dot{width:13px;height:13px;border:2px solid #606777;border-radius:50%}
+.dot.on{background:var(--green);border-color:var(--green)}
+.table-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#20180d}
+.btn.dark{background:#222632;color:var(--text);border:1px solid var(--line)}
+.btn.green{background:#153c31;color:var(--green);border:1px solid #27644e}
+.btn.route{background:#24364a;color:#a9d6ff;border:1px solid #42617e}
+.guest-card{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.avatar{width:46px;height:46px;flex:none;border:2px solid #414958;border-radius:50%;display:grid;place-items:center;color:#c4c8d0;font-weight:800}
+.guest-info{min-width:0;flex:1}
+.guest-info b{display:block;font-size:16px}
+.guest-info small{display:block;color:var(--muted);margin-top:5px}
+.mesa-tag{display:inline-block;color:var(--gold2);background:#3a3020;padding:4px 8px;border-radius:7px;margin-top:7px;font-size:12px}
+.guest-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.counter{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+.counter button{background:none;color:var(--gold2);border:0;font-size:21px;cursor:pointer}
+.counter b{min-width:34px;text-align:center}
+.guest-card.arrived{border-color:#27644e}
+.guest-card.arrived .avatar{border-color:var(--green);color:var(--green)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px}
+.section-title h3{font-size:13px;letter-spacing:2px;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.map-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}
+.map-wrapper{position:relative;max-width:900px;margin:auto;border-radius:12px;overflow:hidden}
+.map-image{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.pin{position:absolute;transform:translate(-50%,-50%);border:2px solid transparent;background:transparent;padding:0;z-index:5;cursor:pointer;outline:none}
+.pin.round{width:5.2%;height:7.2%;border-radius:50%}
+.pin.rectangular{width:4.2%;height:9.5%;border-radius:7px}
+.pin.priority{border-color:var(--gold);background:#e6bd7330;box-shadow:0 0 0 3px #e6bd7333}
+.pin.active{border-color:#ff3e3e;background:#f002;box-shadow:0 0 18px #f008}
+.pin.route-target{border:3px solid #ffd166;background:#ff3e3e55;box-shadow:0 0 0 7px #ff3e3e33,0 0 24px #ff3e3e;z-index:10}
+.route-notice{display:none;margin:0 0 12px;padding:12px 14px;border:1px solid #80663c;border-radius:12px;background:#302719;color:var(--gold2);font-size:13px}
+.route-notice.visible{display:block}
+.pin-presence-badge{position:absolute;top:-13px;right:-13px;min-width:24px;height:24px;padding:0 5px;display:none;align-items:center;justify-content:center;border:2px solid white;border-radius:20px;background:#198754;color:white;font-size:12px;font-weight:800}
+.pin-presence-badge.visible{display:inline-flex}
+.modal-bg{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.modal-bg.open{display:flex}
+.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:#171922;border:1px solid #75603d;border-radius:24px;padding:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal h2{font:32px Georgia;margin:5px 0 18px}
+.modal-x{background:#242834;color:white;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:20px}
+.modal-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#20232d;border-radius:15px;padding:12px;margin-bottom:15px}
+.modal-metrics b{display:block;font-size:20px;color:var(--gold2)}
+.modal-metrics span{font-size:10px;color:var(--muted)}
+.all-btn{width:100%;margin:0 0 16px;padding:14px;border:1px dashed #5c6271;border-radius:12px;background:transparent;color:#ddd;font-weight:700}
+.view{display:none}
+.view.active{display:block}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.lock-screen{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top,#29251d,#0b0c10 65%);display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{width:100%;max-width:390px;padding:35px 25px;background:#171922;border:1px solid #80663c;border-radius:24px;text-align:center;box-shadow:0 20px 70px #0009}
+.lock-logo{width:75px;height:75px;margin:0 auto 18px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font:35px Georgia;color:var(--gold)}
+.lock-box h2{font:30px Georgia;margin:10px 0}
+.lock-box p{color:var(--muted);font-size:13px;margin-bottom:25px;line-height:1.7}
+.lock-box input{width:100%;padding:15px;border:1px solid #625239;border-radius:12px;background:#222632;color:white;font-size:17px;text-align:center;letter-spacing:3px;outline:none;margin-bottom:13px}
+.lock-box button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#21190d;font-weight:900;cursor:pointer}
+.lock-error{color:var(--red);font-size:13px;margin-top:15px;min-height:18px}
+.reset-section{margin:35px 0 10px;padding:22px 16px;text-align:center;background:var(--panel);border:1px solid #713d3d;border-radius:18px}
+.reset-section p{color:var(--muted);font-size:12px;margin:0 0 14px;line-height:1.6}
+.btn-reset{width:100%;max-width:350px;padding:15px 20px;border:1px solid #a94747;border-radius:12px;background:linear-gradient(135deg,#8d2929,#c33d3d);color:white;font-size:14px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.btn-reset:hover{background:linear-gradient(135deg,#a83232,#e04b4b)}
+@media(max-width:650px){
+body{padding:12px 9px 40px}
+.summary{grid-template-columns:1fr;padding:18px 12px;gap:12px}
+.ring{width:120px;height:120px}
+.ring strong{font-size:35px}
+.summary-main h2{font-size:23px}
+.stats{gap:6px}
+.stat{padding:10px 4px}
+.stat b{font-size:20px}
+.stat span{font-size:10px}
+.tabs{gap:3px}
+.tab{font-size:12px;padding:10px 2px}
+.grid{grid-template-columns:1fr}
+.guest-card{padding:12px}
+.guest-actions{width:100%}
+.guest-actions .btn{flex:1}
+.modal-metrics{grid-template-columns:repeat(2,1fr)}
+.brand h1{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="lock-screen" id="lockScreen">
+<div class="lock-box">
+<div class="lock-logo">S</div>
+<h2>SONARE</h2>
+<p>SISTEMA DE GESTÃO DE CONVIDADOS<br>Introduza a senha para continuar.</p>
+<form onsubmit="unlockSite(event)">
+<input type="password" id="lockPassword" placeholder="Introduza a senha" autocomplete="current-password" required>
+<button type="submit">ENTRAR NO SISTEMA →</button>
+</form>
+<div id="lockError" class="lock-error"></div>
+</div>
+</div>
+
+<div class="app">
+<header class="top">
+<div class="brand">
+<div class="logo">S</div>
+<div><h1>SONARE</h1><small>GESTÃO · PROTOCOLO · CHECK-IN</small></div>
+</div>
+<div class="live">● Ao vivo</div>
+</header>
+
+<section class="summary">
+<div class="ring"><strong id="percent">0%</strong><span>PRESENTES</span></div>
+<div class="summary-main">
+<h2><b id="arrivedTotal">0</b> <span>de <span id="totalPeople">0</span> pessoas já chegaram</span></h2>
+<div class="stats">
+<div class="stat"><b id="missingTotal">0</b><span>Faltam chegar</span></div>
+<div class="stat"><b id="completeInvites">0/0</b><span>Convites completos</span></div>
+<div class="stat"><b id="completeTables">0/0</b><span>Mesas completas</span></div>
+</div>
+</div>
+</section>
+
+<input id="search" class="search" placeholder="⌕ Nome, acompanhante ou nº da mesa" autocomplete="off">
+
+<nav class="tabs">
+<button class="tab active" data-view="planta">▤<span>Planta</span></button>
+<button class="tab" data-view="mesas">▦<span>Mesas</span></button>
+<button class="tab" data-view="convidados">♧<span>Convidados</span></button>
+<button class="tab" data-view="chegadas">◷<span>Chegadas</span></button>
+</nav>
+
+<section id="view-planta" class="view active">
+<div class="section-title"><h3>MAPA DO EVENTO</h3><span class="muted">Toque numa mesa</span></div>
+<div class="map-panel">
+<div id="routeNotice" class="route-notice"></div>
+<div class="map-wrapper">
+<img src="file_000000006c1082129840040d46fc24fe.png" class="map-image" alt="Mapa do salão">
+
+<!-- POSIÇÕES ATUALIZADAS: MESA 3 E MESA 7 TROCADAS -->
+<button class="pin round" id="mesa1" style="left:36.5%;top:32%"></button>
+<button class="pin rectangular" id="mesa2" style="left:43.75%;top:32.5%"></button>
+<button class="pin round" id="mesa3" style="left:43.75%;top:73.75%"></button>
+<button class="pin rectangular" id="mesa4" style="left:43.75%;top:50%"></button>
+<button class="pin round" id="mesa5" style="left:36.5%;top:61.9%"></button>
+<button class="pin round" id="mesa6" style="left:35.6%;top:76.9%"></button>
+<button class="pin rectangular" id="mesa7" style="left:36.5%;top:46.9%"></button>
+<button class="pin round" id="mesa8" style="left:71.9%;top:33.1%"></button>
+<button class="pin round" id="mesa9" style="left:71.9%;top:48.1%"></button>
+<button class="pin round" id="mesa10" style="left:72.4%;top:65%"></button>
+
+<!-- POSIÇÕES ATUALIZADAS: MESA 11 E MESA 13 TROCADAS -->
+<button class="pin round" id="mesa11" style="left:78.75%;top:56%"></button>
+<button class="pin rectangular" id="mesa12" style="left:78.75%;top:35.9%"></button>
+<button class="pin rectangular" id="mesa13" style="left:73.1%;top:78.75%"></button>
+
+<button class="pin rectangular" id="mesa14" style="left:80.6%;top:74.75%"></button>
+<button class="pin round" id="mesa15" style="left:85.55%;top:28.9%"></button>
+<button class="pin round" id="mesa16" style="left:86.25%;top:43%"></button>
+<button class="pin round" id="mesa17" style="left:85.94%;top:58.25%"></button>
+<button class="pin round" id="mesa18" style="left:87.5%;top:74.75%"></button>
+<button class="pin rectangular" id="mesa19" style="left:92.2%;top:30%"></button>
+<button class="pin rectangular" id="mesa20" style="left:92.5%;top:44.25%"></button>
+<button class="pin rectangular" id="mesa21" style="left:92.5%;top:59.1%"></button>
+<button class="pin rectangular" id="mesa22" style="left:93.1%;top:73.75%"></button>
+</div>
+</div>
+</section>
+
+<section id="view-mesas" class="view">
+<input type="search" id="tableSearch" class="search" placeholder="⌕ Pesquisar mesa: número ou categoria..." autocomplete="off">
+<div class="filters">
+<button class="filter active" data-filter="all">Todas</button>
+<button class="filter" data-filter="pending">Por completar</button>
+<button class="filter" data-filter="done">Completas</button>
+</div>
+<div id="tablesGrid" class="grid"></div>
+</section>
+
+<section id="view-convidados" class="view">
+<div class="section-title"><h3>LISTA DE CONVIDADOS</h3><span id="guestResults" class="muted"></span></div>
+<div id="guestList"></div>
+</section>
+
+<section id="view-chegadas" class="view">
+<div class="section-title"><h3>REGISTO DE CHEGADAS</h3><span class="muted">Mais recentes primeiro</span></div>
+<div id="arrivalList"></div>
+</section>
+
+<section class="reset-section">
+<p>ATENÇÃO: esta ação irá apagar os registos de chegada e alterações de acompanhantes. A distribuição dos convidados e as mesas serão mantidas.</p>
+<button class="btn-reset" onclick="restoreEverything()">↻ RESTAURAR TUDO</button>
+</section>
+</div>
+
+<div class="modal-bg" id="tableModal">
+<div class="modal">
+<div class="modal-head">
+<div><small id="modalEyebrow" class="muted"></small><h2 id="modalTitle">Mesa</h2></div>
+<button class="modal-x" id="closeModal">×</button>
+</div>
+<div class="modal-metrics">
+<div><b id="mArrived">0</b><span>Presentes</span></div>
+<div><b id="mMissing">0</b><span>Faltam</span></div>
+<div><b id="mFree">0</b><span>Lugares livres</span></div>
+<div><b id="mInvites">0/0</b><span>Convites completos</span></div>
+</div>
+<button class="all-btn" id="markAll">Marcar todos os que faltam como chegados</button>
+<h3 class="muted">POR CHEGAR</h3>
+<div id="modalPending"></div>
+<h3 class="muted">JÁ CHEGARAM</h3>
+<div id="modalArrived"></div>
+</div>
+</div>
+
+<script>
+const SYSTEM_PASSWORD = "ACJ2026";
+
+function unlockSite(event){
+event.preventDefault();
+const password=$('lockPassword').value;
+if(password===SYSTEM_PASSWORD){
+sessionStorage.setItem('sonare_unlocked','true');
+$('lockScreen').style.display='none';
+$('lockError').textContent='';
+}else{
+$('lockError').textContent='Senha incorreta! Tente novamente.';
+$('lockPassword').value='';
+$('lockPassword').focus();
+}
+}
+
+const TABLES_CONFIG = [
+{number:1,capacity:8,priority:true,label:"Avós da noiva"},
+{number:2,capacity:8,priority:true,label:"Pais dos noivos"},
+{number:3,capacity:8,priority:false,label:"Primos da noiva"},
+{number:4,capacity:8,priority:true,label:"Tios da noiva"},
+{number:5,capacity:8,priority:true,label:"Tios da noiva"},
+{number:6,capacity:8,priority:false,label:"Irmãos dos noivos"},
+{number:7,capacity:9,priority:true,label:"Tios do noivo"},
+{number:8,capacity:9,priority:true,label:"Avós do noivo"},
+{number:9,capacity:8,priority:true,label:"Tios do noivo"},
+{number:10,capacity:8,priority:true,label:"Tios do noivo"},
+{number:11,capacity:8,priority:true,label:"Tios do noivo"},
+{number:12,capacity:8,priority:true,label:"Tios do noivo"},
+{number:13,capacity:8,priority:false,label:"Primos da noiva"},
+{number:14,capacity:10,priority:false,label:"Primos e familiares"},
+{number:15,capacity:8,priority:false,label:"Primos do noivo"},
+{number:16,capacity:8,priority:false,label:"Primos do noivo"},
+{number:17,capacity:8,priority:false,label:"Primos do noivo"},
+{number:18,capacity:8,priority:false,label:"Amigos dos noivos"},
+{number:19,capacity:9,priority:false,label:"Amigos dos noivos"},
+{number:20,capacity:8,priority:false,label:"Adolescentes"},
+{number:21,capacity:9,priority:false,label:"Adolescentes"},
+{number:22,capacity:5,priority:false,label:"Crianças"}
+];
+
+const GUEST_GROUPS = [
+{name:"Ernesto",table:2,category:"Pais dos noivos",names:["Ricardina","Cremildo","Puresa","Manuel Mahumane","Rindau","Mafalta","T. Joel","Dulce"]},
+{name:"Raquel",table:6,category:"Irmãos dos noivos",names:["Bruno","Janete","Ofelia","Domingos","Nelson","Flor","Melucha"]},
+{name:"Ricardina",table:8,category:"Avós do noivo",names:["Inacio","Lola","Artur","Ninita","Belesa","Humberto","Gina","Herculano","Remelia"]},
+{name:"Cremildo",table:1,category:"Avós da noiva",names:["Virginea","Laurinda","A. Delfina","T. Alda","Felizarda","Lina","Mariazinha","Lidia"]},
+{name:"Kamala",table:4,category:"Tios da noiva",names:["T. Carlitos","Custodia","Ezequiel","Arcelia","Julio","Mindinha","Ercilia"]},
+{name:"Kyara",table:5,category:"Tios da noiva",names:["Gaspar","Penitencia","Sertorio","Benilde","Mario","Suzana","Hosta","Mapatsi"]},
+{name:"Porto",table:3,category:"Primos da noiva",names:["Martinha","Dercio","Rosa","Raquel","Paulino","Maimuna","Wazi","Cacilda"]},
+{name:"Benfica",table:13,category:"Primos da noiva",names:["Ernesto","Quiteria","Julinho","Celio","Celeste","Elias","Celma"]},
+{name:"Sporting",table:9,category:"Tios do noivo",names:["Noemia","Aurora","Cire","Telma","Stefan","Fina","Julia","Ademar"]},
+{name:"Maxaquene",table:14,category:"Tios do noivo",names:["Kikito","Odete","Ivandro","Sandra","Tucha","Tucano","Cafrina","Arminda","Edu","Yolanda"]},
+{name:"Costa do Sol",table:15,category:"Primos do noivo",names:["Artur","Marcia","Yuler","Meredith","Joceline","Bonzo","Stefan","Edgar Ronaldo"]},
+{name:"Ferroviario",table:7,category:"Tios do noivo",names:["Franco","Judite","Manuel","Ceci","Aderito","Suzana","A. Ricardina","Elina","Hilario"]},
+{name:"Barcelona",table:10,category:"Tios do noivo",names:["Nazario","Nina","Elisabeth","Paulo","Teresa","Pedro","Cidalia"]},
+{name:"Real Madrid",table:11,category:"Tios do noivo",names:["Idalina","Bamusse","Antonio","Zeza","Rogerio","Angela","Otilia","T. Massalane"]},
+{name:"Chelsea",table:12,category:"Tios do noivo",names:["Gabriel","Nina","Natalia","Custodio","Henriqueta","Fatima Sousa","Estendis","Teresa"]},
+{name:"Mocambique",table:16,category:"Primos do noivo",names:["Andrisse","Mariamo","Vanessa","Helder","Midinho","Dalila","Arone Junior","Simba"]},
+{name:"Messi",table:17,category:"Primos do noivo",names:["Herlim","Chibuvo","Neyma","Joice","Flavinha","Ze","Candido","Ruth"]},
+{name:"Brasil",table:18,category:"Amigos dos noivos",names:["Joel Chiconisse","Aidinha","Eurico Simango","Mona","Joaquim","Rosa","Aicha","Socrates"]},
+{name:"Espanha",table:19,category:"Amigos dos noivos",names:["Luis","Laurinha","Sancho","Agira","Kina","Dinha","Dercio","Ivone","Lwazi"]},
+{name:"Portugal",table:20,category:"Adolescentes",names:["Naomi","Dito","Martinha B","Danny","Otavio","Yumina","Junior Matholo","Junior Midinho"]},
+{name:"França",table:21,category:"Adolescentes",names:["Kamala","Mafaldinha","Jenny","Betinha","Tete","Winil","Ryan","Michael","Lungani"]},
+{name:"Criancas",table:22,category:"Crianças",names:["Nazarito Binana","Kyara Binana","Kaynara","Kyano","Nikiwa"]}
+];
+
+const KEY='sonare_convidados_2026_v3';
+let guests=[];
+let arrivalLog=[];
+let activeTable=null;
+let currentFilter='all';
+let activeView='planta';
+
+const $=id=>document.getElementById(id);
+
+function norm(s){
+return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+
+function initData(){
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+guests=[];
+arrivalLog=[];
+let cursor=0;
+
+GUEST_GROUPS.forEach(group=>{
+group.names.forEach(name=>{
+guests.push({id:cursor++,name:name,table:group.table,category:group.category,group:group.name,party:1,arrived:0});
+});
+});
+
+TABLES_CONFIG.forEach(t=>{
+let total=guests.filter(g=>g.table===t.number).length;
+if(total>t.capacity)t.capacity=total;
+});
+
+if(saved&&Array.isArray(saved.guests)){
+let previousByName=new Map();
+saved.guests.forEach(g=>{
+if(g&&typeof g.name==="string")previousByName.set(norm(g.name),g);
+});
+guests.forEach(g=>{
+let old=previousByName.get(norm(g.name));
+if(old){
+g.party=Math.max(1,Number(old.party)||1);
+g.arrived=Math.min(g.party,Math.max(0,Number(old.arrived)||0));
+}
+});
+arrivalLog=Array.isArray(saved.log)?saved.log:[];
+}
+}
+
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify({guests,log:arrivalLog}));}catch(e){}
+}
+
+function tableGuests(n){return guests.filter(g=>g.table===n)}
+
+function tableStats(n){
+let a=tableGuests(n);
+return{
+list:a,
+party:a.reduce((s,g)=>s+g.party,0),
+arrived:a.reduce((s,g)=>s+g.arrived,0),
+complete:a.filter(g=>g.arrived>=g.party).length
+};
+}
+
+function totalParty(){return guests.reduce((s,g)=>s+g.party,0)}
+function totalArrived(){return guests.reduce((s,g)=>s+g.arrived,0)}
+
+function metrics(){
+let total=totalParty();
+let arr=totalArrived();
+let missing=total-arr;
+$('percent').textContent=(total?Math.round(arr/total*100):0)+'%';
+$('arrivedTotal').textContent=arr;
+$('totalPeople').textContent=total;
+$('missingTotal').textContent=missing;
+
+let complete=guests.filter(g=>g.arrived>=g.party).length;
+$('completeInvites').textContent=complete+'/'+guests.length;
+
+let completed=TABLES_CONFIG.filter(t=>{
+let s=tableStats(t.number);
+return s.list.length>0&&s.arrived===s.party;
+}).length;
+
+let occupied=TABLES_CONFIG.filter(t=>tableGuests(t.number).length>0).length;
+$('completeTables').textContent=completed+'/'+occupied;
+updatePins();
+}
+
+function updatePins(){
+document.querySelectorAll('.pin').forEach(pin=>{
+let n=Number(pin.id.replace('mesa',''));
+let table=TABLES_CONFIG.find(t=>t.number===n);
+let list=tableGuests(n);
+let count=list.reduce((s,g)=>s+g.arrived,0);
+let badge=pin.querySelector('.pin-presence-badge');
+if(!badge){
+badge=document.createElement('span');
+badge.className='pin-presence-badge';
+pin.appendChild(badge);
+}
+badge.textContent=count;
+badge.classList.toggle('visible',count>0);
+pin.classList.toggle('priority',!!table?.priority);
+pin.title='Mesa '+n+(table?.priority?' — MESA PRIORITÁRIA':'')+': '+count+' presente(s)';
+});
+}
+
+function tableCard(t){
+let s=tableStats(t.number);
+let pct=s.party?Math.round(s.arrived/s.party*100):0;
+let complete=s.arrived===s.party;
+return `
+<article class="table-card ${t.priority?'priority':''}">
+<div class="table-head">
+<strong>Mesa ${String(t.number).padStart(2,'0')}</strong>
+<span class="pill ${complete?'done':''}">${complete?'COMPLETA':'A ENCHER'}</span>
+</div>
+${t.priority?'<div class="priority-label">★ MESA PRIORITÁRIA</div>':''}
+<div style="font-size:12px;color:var(--muted);margin-top:8px">${t.label}</div>
+<div class="occupancy">${s.arrived}<small> / ${s.party}</small></div>
+<div class="bar"><i style="width:${pct}%"></i></div>
+<div class="dots">${Array.from({length:Math.min(s.party,24)},(_,i)=>`<i class="dot ${i<s.arrived?'on':''}"></i>`).join('')}</div>
+<div class="table-foot">
+<span>Faltam <b style="color:var(--gold)">${s.party-s.arrived}</b></span>
+<span>${Math.max(t.capacity,s.party)} lugares</span>
+</div>
+<button class="btn dark" style="width:100%;margin-top:13px" onclick="openTable(${t.number})">Gerir mesa →</button>
+</article>`;
+}
+
+function renderTables(){
+let query=norm($('tableSearch').value);
+let html=[...TABLES_CONFIG]
+.sort((a,b)=>Number(b.priority)-Number(a.priority)||a.number-b.number)
+.map(t=>{
+let s=tableStats(t.number);
+if(!s.list.length)return '';
+if(currentFilter==='pending'&&s.arrived===s.party)return '';
+if(currentFilter==='done'&&s.arrived!==s.party)return '';
+let searchText=norm('Mesa '+t.number+' '+String(t.number).padStart(2,'0')+' '+t.label);
+if(query&&!searchText.includes(query))return '';
+return tableCard(t);
+}).join('');
+$('tablesGrid').innerHTML=html||'<div class="empty">Nenhuma mesa encontrada.</div>';
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function guestCard(g){
+let arrived=g.arrived>=g.party;
+return `
+<article class="guest-card ${arrived?'arrived':''}">
+<div class="avatar">${g.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}</div>
+<div class="guest-info">
+<b>${esc(g.name)}</b>
+<small>${esc(g.category||'Convidado')} · ${g.party} ${g.party===1?'pessoa':'pessoas'} ${g.arrived<g.party?` · falta ${g.party-g.arrived}`:''}</small>
+<span class="mesa-tag">Mesa ${String(g.table).padStart(2,'0')}</span>
+<div class="guest-actions">
+${g.party>1?`<div class="counter"><button onclick="changeArrived(${g.id},-1)">−</button><b>${g.arrived}/${g.party}</b><button onclick="changeArrived(${g.id},1)">+</button></div>`:''}
+<button class="btn ${arrived?'green':'gold'}" onclick="markGuest(${g.id})">${arrived?'✓ Chegou':'Chegou'}</button>
+<button class="btn dark" onclick="openTable(${g.table})">Mesa</button>
+<button class="btn route" onclick="showRoute(${g.table},${g.id})">↗ Ver caminho</button>
+</div>
+</div>
+</article>`;
+}
+
+function showRoute(tableNumber,guestId){
+let pin=document.getElementById('mesa'+tableNumber);
+if(!pin){alert('A localização desta mesa não está marcada no mapa.');return;}
+setView('planta');
+document.querySelectorAll('.pin').forEach(p=>p.classList.remove('route-target'));
+pin.classList.add('route-target');
+let guest=guests.find(g=>g.id===guestId);
+let notice=$('routeNotice');
+notice.textContent=`LOCALIZAÇÃO: ${guest?guest.name+' — ':''}Mesa ${String(tableNumber).padStart(2,'0')}. A mesa está destacada no mapa.`;
+notice.classList.add('visible');
+setTimeout(()=>{$('view-planta').scrollIntoView({behavior:'smooth',block:'start'});},80);
+}
+
+function renderGuests(){
+let q=norm($('search').value);
+let list=guests.filter(g=>norm(g.name+' mesa '+g.table+' '+g.category+' '+g.group).includes(q));
+$('guestResults').textContent=list.length+' resultados';
+$('guestList').innerHTML=list.map(guestCard).join('')||'<div class="empty">Nenhum convidado encontrado.</div>';
+}
+
+function logArrival(g,delta){
+arrivalLog.unshift({name:g.name,table:g.table,delta,time:new Date().toISOString()});
+arrivalLog=arrivalLog.slice(0,100);
+}
+
+function changeArrived(id,delta){
+let g=guests.find(x=>x.id===id);
+if(!g)return;
+let next=Math.max(0,Math.min(g.party,g.arrived+delta));
+if(next===g.arrived)return;
+let diff=next-g.arrived;
+g.arrived=next;
+logArrival(g,diff);
+refresh();
+}
+
+function markGuest(id){
+let g=guests.find(x=>x.id===id);
+if(!g)return;
+changeArrived(id,g.arrived>=g.party?-g.arrived:g.party-g.arrived);
+}
+
+function refresh(){
+save();
+metrics();
+renderTables();
+renderGuests();
+renderArrivals();
+if(activeTable!==null)renderModal();
+}
+
+function renderArrivals(){
+$('arrivalList').innerHTML=arrivalLog.map(x=>`
+<div class="guest-card">
+<div class="avatar" style="color:var(--green)">✓</div>
+<div class="guest-info">
+<b>${esc(x.name)}</b>
+<small>Mesa ${x.table} · ${x.delta>0?'Entrada':'Saída'} de ${Math.abs(x.delta)} pessoa(s) · ${new Date(x.time).toLocaleTimeString('pt-MZ',{hour:'2-digit',minute:'2-digit'})}</small>
+</div>
+</div>`).join('')||'<div class="empty">Ainda não existem chegadas registadas.</div>';
+}
+
+function openTable(n){
+activeTable=n;
+renderModal();
+$('tableModal').classList.add('open');
+}
+
+function renderModal(){
+let n=activeTable;
+let s=tableStats(n);
+let table=TABLES_CONFIG.find(t=>t.number===n);
+$('modalTitle').textContent='Mesa '+String(n).padStart(2,'0');
+$('modalEyebrow').textContent=`${table?.label||'MESA'} · ${table?.capacity||0} LUGARES`;
+let cap=table?.capacity||0;
+$('mArrived').textContent=s.arrived;
+$('mMissing').textContent=s.party-s.arrived;
+$('mFree').textContent=Math.max(0,cap-s.party);
+$('mInvites').textContent=s.complete+'/'+s.list.length;
+let pending=s.list.filter(g=>g.arrived<g.party);
+let done=s.list.filter(g=>g.arrived>=g.party);
+$('modalPending').innerHTML=pending.map(g=>modalGuest(g)).join('')||'<p class="muted">Todos chegaram.</p>';
+$('modalArrived').innerHTML=done.map(g=>modalGuest(g)).join('')||'<p class="muted">Ainda ninguém chegou.</p>';
+}
+
+function modalGuest(g){
+return `
+<div class="guest-card">
+<div class="guest-info">
+<b>${esc(g.name)}</b>
+<small>${g.arrived}/${g.party} presentes · ${g.party} pessoa(s)</small>
+<div class="guest-actions">
+${g.party>1?`<div class="counter"><button onclick="changeArrived(${g.id},-1)">−</button><b>${g.arrived}/${g.party}</b><button onclick="changeArrived(${g.id},1)">+</button></div>`:''}
+<button class="btn ${g.arrived===g.party?'green':'gold'}" onclick="markGuest(${g.id})">${g.arrived===g.party?'Desfazer':'Chegou'}</button>
+</div>
+</div>
+</div>`;
+}
+
+function closeModal(){
+$('tableModal').classList.remove('open');
+activeTable=null;
+}
+
+function setView(v){
+activeView=v;
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));
+if(v==='mesas')renderTables();
+if(v==='convidados')renderGuests();
+if(v==='chegadas')renderArrivals();
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
+currentFilter=b.dataset.filter;
+document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));
+renderTables();
+}));
+
+$('search').addEventListener('input',()=>{
+setView('convidados');
+renderGuests();
+});
+
+$('tableSearch').addEventListener('input',()=>{
+setView('mesas');
+renderTables();
+});
+
+$('closeModal').onclick=closeModal;
+$('tableModal').addEventListener('click',e=>{
+if(e.target===$('tableModal'))closeModal();
+});
+
+$('markAll').onclick=()=>{
+tableGuests(activeTable).forEach(g=>{
+if(g.arrived<g.party){
+let d=g.party-g.arrived;
+g.arrived=g.party;
+logArrival(g,d);
+}
+});
+refresh();
+};
+
+function initMapPins(){
+document.querySelectorAll('.pin').forEach(pin=>{
+pin.addEventListener('click',()=>{
+let n=parseInt(pin.id.replace('mesa',''));
+if(n)openTable(n);
+});
+pin.style.cursor='pointer';
+});
+
+}
+
+function restoreEverything(){
+const confirmation=confirm(
+"TEM A CERTEZA QUE DESEJA RESTAURAR TUDO?\n\n"+
+"Esta ação irá:\n"+
+"• Repor todos os convidados como não chegados.\n"+
+"• Restaurar cada convite para 1 pessoa.\n"+
+"• Apagar o histórico de chegadas.\n"+
+"• Limpar os dados guardados no navegador.\n\n"+
+"A distribuição das mesas será mantida."
+);
+if(!confirmation)return;
+
+guests.forEach(g=>{
+g.party=1;
+g.arrived=0;
+});
+arrivalLog=[];
+localStorage.removeItem(KEY);
+closeModal();
+document.querySelectorAll('.pin').forEach(pin=>pin.classList.remove('route-target','active'));
+$('routeNotice').classList.remove('visible');
+$('routeNotice').textContent='';
+refresh();
+alert("O sistema SONARE foi restaurado com sucesso!");
+}
+
+initData();
+metrics();
+renderTables();
+renderGuests();
+renderArrivals();
+initMapPins();
+
+if(sessionStorage.getItem('sonare_unlocked')==='true'){
+$('lockScreen').style.display='none';
+}else{
+$('lockScreen').style.display='flex';
+$('lockPassword').focus();
+}
+</script>
+</body>
+</html>
